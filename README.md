@@ -1,0 +1,20 @@
+# Hvíldarheimur
+
+Átta rólegir leikir á íslensku, ensku og pólsku. Engin innskráning eða tímamörk. Hljóð eru sjálfgefið af.
+
+## Opna leikinn
+
+[Sækja ZIP](https://github.com/IngiMar90/hvildarstadur/archive/refs/heads/main.zip) og afþjappa. Opnaðu index.html í Chrome eða Edge. Allt efnið er í þeirri skrá og virkar án nettengingar. Fyrir GitHub Pages má velja Settings → Pages → Deploy from a branch → main → / (root) → Save.
+
+## Leikir
+
+- **Leynilitir** — 24 myndir úr [Leynilitum](https://github.com/IngiMar90/colorbynumbers), 12 × 12 til 30 × 30. Veldu númer og dragðu yfir samsvarandi reiti.
+- **Orðaleit** — Veldu fyrsta og síðasta staf. Á fyrsta stigi eru orð lárétt, á öðru líka lóðrétt og á þriðja bætast við skáorð.
+- **Púsluspil** — Víxlaðu tveimur rétthyrndum bútum. Haltu forsýningarhnappinum inni til að sjá heildarmyndina.
+- **Finndu muninn** — Veldu fimm ólík atriði á hvorri mynd sem er.
+- **Taktu til** — Dragðu hlut í kassa eða veldu hlut og svo kassa.
+- **Fiskabúr** — Bættu við fiskum eða skrauti. Veldu fóður og smelltu þar sem fiskarnir eiga að synda. Svampurinn fjarlægir hluti.
+- **Sandkassinn** — Helltu sandi eða vatni og reistu stíflur. Fræ geta spírað í snertingu við vatn.
+- **Samhverf teikning** — Teiknaðu með tvöfaldri, fjórfaldri eða áttfaldri speglun. Hægt er að sækja teikninguna sem PNG.
+
+Leikurinn notar localStorage í vafranum. Nemendur sem deila sama vafraprófíl og vefslóð deila einnig framvindu. Vistun staðbundinna HTML-skráa getur verið mismunandi eftir vöfrum. Engin gögn eru send úr leiknum. 
