@@ -1,0 +1,345 @@
+<!doctype html><html lang=is><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Hvíldarheimur</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#233e50;background:linear-gradient(#d9f1fc,#fff7dd 80%);min-height:100dvh;font:18px 'Trebuchet MS',Arial,sans-serif;text-align:center}#back{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+button,select{font:inherit;color:inherit;background:#fffffff2;border:2px solid transparent;border-radius:16px;padding:10px 15px;cursor:pointer;font-weight:bold;box-shadow:0 3px 0 #28455520;touch-action:manipulation}
+button:hover{filter:brightness(.965)}button:active{transform:translateY(2px)}button.on,select{border-color:#297565;background:#e4fff3}button:focus-visible{outline:4px solid #944db0}header,.row,.tools{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;padding:14px 3%;font-size:16px}header b{font-size:21px;display:flex;align-items:center;gap:8px}header svg{vertical-align:middle}h1{font-size:clamp(38px,5vw,68px);letter-spacing:-2px;margin:2vh 0 4px}p{margin:6px auto 20px}#cards{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(10px,1.6vw,22px);width:min(1100px,91vw,147vh);margin:4vh auto;padding-bottom:24px}.card{border:4px solid white;padding:0 0 13px;overflow:hidden;border-radius:24px;box-shadow:0 6px 0 #30536422,0 9px 24px #28455513;font-size:clamp(16px,1.6vw,23px);transition:transform .2s}.card:hover{filter:none;transform:translateY(-5px)}.card svg{display:block;width:100%;margin-bottom:12px}
+main{padding:0 8px 20px}h2{margin:0 0 6px}#tip{margin-bottom:12px}.tools{margin:12px auto;font-size:16px}#area{margin:auto;max-width:1060px}canvas,.board,.scene{display:block;touch-action:none;user-select:none;border:6px solid white;border-radius:18px;box-shadow:0 6px 20px #29465523;margin:auto;overflow:hidden;background:#fff}canvas{width:min(96vw,105vh,940px)}.board{display:grid;width:min(94vw,57vh,630px);aspect-ratio:1;grid-template-columns:repeat(var(--n),1fr);container-type:inline-size}.board button{border:0;border-radius:0;padding:0;box-shadow:0 0 0 .6px #bed1d8 inset;font-size:calc(59cqw / var(--n));touch-action:none}.board .on{background:#ffdc84}.board .done,.done{background:#ace6ca}.sw{border-radius:50%;width:44px;height:44px;padding:0;color:white;text-shadow:0 1px 4px black,0 0 3px black;font-size:19px}.sw.on{outline:3px solid #234;border-color:white}
+.scene{position:relative;aspect-ratio:3/2;width:min(95vw,90vh,820px)}.scene svg{width:100%;height:100%;display:block}.pair{display:flex;gap:10px}.pair .scene{cursor:crosshair}.ring{position:absolute;width:15%;aspect-ratio:1;border:4px solid white;box-shadow:0 0 0 3px #246647;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+#msg{font-weight:bold;margin:12px auto;width:fit-content;background:#ffffffe0;padding:6px 16px;border-radius:20px}#msg:empty{display:none}.bin{min-width:27%;min-height:140px;background:#fff9;border:3px dashed #7aa49d;font-size:24px}.item{font-size:clamp(30px,4vw,55px);touch-action:none;user-select:none}.bin span{display:block;font-size:16px;margin-bottom:12px}.bin i{font-style:normal;font-size:34px}
+@media(max-width:760px){#cards{grid-template-columns:1fr 1fr}header{justify-content:center;gap:6px}header b{display:none}.pair{flex-direction:column}.bin{min-width:29%;padding:5px}.tools,header{font-size:14px}button,select{padding:9px}.card{border-radius:16px}.board{width:min(95vw,60vh)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<svg id=back preserveAspectRatio="none" viewBox="0 0 1400 850">
+<circle cx="1190" cy="135" r="82" fill="#fff5bf"/><path fill="#ffffffa0" d="M-10 174q20-56 85-44a68 68 0 01130 9q65-10 83 35M1060 206q28-45 87-27a70 70 0 01135-10q70-28 100 37"/>
+<path fill="#abcdd5" d="M0 615L217 347 480 600 1020 570 1245 326 1400 512V850H0"/>
+<path fill="#f5fcff" d="M145 436l72-89 83 80-60-21-24 27-28-23M1177 400l68-74 62 75-49-18-29 22-16-18"/>
+<path fill="#91c7b4" d="M0 503Q300 538 730 765Q1160 493 1400 510V850H0"/>
+<path fill="#77b296" d="M0 640Q280 560 900 850H0M1400 605Q1160 655 824 850H1400"/>
+<path fill="#468c7d" d="M0 745Q330 674 632 850H0M1400 704Q1230 667 980 850H1400"/>
+<g fill="#306f66" id=trees></g></svg>
+<header></header><main></main>
+<script>
+/* Original grid illustrations. No image names or previews are shown before completion. */
+(() => {
+  'use strict';
+  const LEVELS = [
+    { size: 12, colors: 6, saveId: 'v1-1', paletteOffset: 1, name: 'Fyrstu leynimyndir', note: 'Róleg byrjun', palette: ['#dcecf0','#354650','#eb916e','#eac559','#fff0cf','#88ad86'], colorNames: ['Ljósblár','Dökkblár','Appelsínugulur','Gulur','Kremhvítur','Grænn'] },
+    { size: 16, colors: 8, saveId: 'v1-2', paletteOffset: 2, name: 'Litlar áskoranir', note: 'Meira að lita', palette: ['#dfeaf4','#3c455d','#e68d68','#ebc658','#f8efdb','#89af94','#a28cc2','#d7a9b6'], colorNames: ['Ljósblár','Dökkblár','Appelsínugulur','Gulur','Kremhvítur','Grænn','Fjólublár','Bleikur'] },
+    { size: 20, colors: 10, saveId: 'v1-3', paletteOffset: 3, name: 'Stóra ævintýrið', note: 'Fyrir þolinmóða litara', palette: ['#dfebf2','#38465c','#df7968','#e9c259','#f8efd8','#80aa8b','#9c87bc','#d6a5c3','#719db5','#b98460'], colorNames: ['Ljósblár','Dökkblár','Rauður','Gulur','Kremhvítur','Grænn','Fjólublár','Bleikur','Blár','Brúnn'] },
+    { size: 30, colors: 12, saveId: 'v2-30', paletteOffset: 4, name: 'Meistaraverkið', note: '900 reitir fullir af smáatriðum', palette: ['#d4ebf2','#283b54','#e77b68','#f4cf64','#fff4dc','#74a381','#9c86c2','#e7acc0','#6fa9c7','#b98664','#3f735d','#a8c797'], colorNames: ['Ljósblár','Dökkblár','Rauður','Gulur','Kremhvítur','Grænn','Fjólublár','Bleikur','Blár','Brúnn','Dökkgrænn','Ljósgrænn'] }
+  ];
+  const designs = [
+    ['Köttur', p => {p.rect(4,17,12,2,5);p.ellipse(10,13,5,5,2);p.poly([[5,7],[5,2],[9,5],[12,5],[15,2],[15,9]],2);p.circle(10,8,5,2);p.rect(6,7,2,2,1);p.rect(12,7,2,2,1);p.rect(9,10,2,1.5,3);p.poly([[14,14],[18,10],[18,16],[14,17]],2);p.rect(9,13,2,4,4);}],
+    ['Risaeðla', p => {p.rect(0,18,20,2,5);p.ellipse(10,12,5,4,5);p.rect(12,4,5,9,5);p.rect(13,3,6,5,5);p.rect(16,4,1.5,1.5,1);p.rect(7,14,2,4,2);p.rect(12,14,2,4,2);p.poly([[7,11],[1,8],[3,14],[8,15]],5);p.rect(14,7,4,1,4);p.rect(2,2,3,3,3);}],
+    ['Geimflaug', p => {p.poly([[6,13],[2,18],[7,17]],2);p.poly([[14,13],[18,18],[13,17]],2);p.poly([[8,16],[10,20],[12,16]],3);p.rect(7,7,6,10,4);p.poly([[7,7],[10,2],[13,7]],2);p.circle(10,10,2.3,1);p.circle(10,10,1.2,0);p.rect(2,3,1.5,1.5,5);}],
+    ['Sveppur', p => {p.rect(0,17,20,3,5);p.rect(8,10,4,7,4);p.ellipse(10,9,8,6,2);p.rect(2,10,16,2,2);p.circle(6,8,1.8,4);p.circle(12,6,1.8,3);p.circle(15,10,1.5,4);p.rect(9,13,1,1,1);p.rect(11,13,1,1,1);}],
+    ['Skjaldbaka', p => {p.rect(0,17,20,3,4);p.ellipse(9,11,6,4,5);p.ellipse(16,11,3,2.5,5);p.rect(17,10,1,1,1);p.rect(5,14,2,3,5);p.rect(11,14,2,3,5);p.poly([[3,10],[0,11],[4,13]],5);p.ellipse(9,10,4,3,2);p.rect(8,8,2,4,3);}],
+    ['Ís í brauðformi', p => {p.poly([[5,10],[15,10],[10,19]],3);p.line(7,11,12,15,1,2);p.line(13,11,9,16,1,2);p.circle(7,8,3,4);p.circle(13,8,3,2);p.circle(10,5,3,4);p.circle(10,2,1.4,2);p.rect(2,2,1.5,1.5,5);p.rect(16,14,1.5,1.5,1);}],
+    ['Ugla', p => {p.rect(1,17,18,1.4,1);p.ellipse(10,11,5.5,6,6);p.poly([[5,7],[5,2],[9,6]],6);p.poly([[11,6],[15,2],[15,8]],6);p.circle(7.7,8,2.4,4);p.circle(12.3,8,2.4,4);p.circle(8,8,1,1);p.circle(12,8,1,1);p.poly([[9,10],[11,10],[10,12]],3);p.ellipse(10,14,2.6,3,7);p.rect(7,17,1,2,2);p.rect(12,17,1,2,2);p.rect(1,2,2,2,5);}],
+    ['Refur', p => {p.ellipse(11,14,4,4,2);p.poly([[13,14],[18,10],[18,17],[13,18]],2);p.poly([[17,11],[18,10],[18,14],[16,15]],4);p.poly([[4,9],[4,2],[9,6],[13,2],[14,9],[9,14]],2);p.poly([[4,9],[7,8],[9,13]],4);p.poly([[14,9],[11,8],[9,13]],4);p.rect(6,7,1.2,1.2,1);p.rect(11,7,1.2,1.2,1);p.rect(8,11,2,1,1);p.rect(0,18,20,2,5);}],
+    ['Fiðrildi', p => {p.ellipse(5,7,4.5,5,6);p.ellipse(15,7,4.5,5,6);p.ellipse(6,14,3.6,4,7);p.ellipse(14,14,3.6,4,7);p.circle(5,7,2,3);p.circle(15,7,2,3);p.circle(6,14,1.5,2);p.circle(14,14,1.5,2);p.rect(9,6,2,11,1);p.line(10,7,7,2,.8,1);p.line(10,7,13,2,.8,1);p.rect(0,19,20,1,5);p.rect(1,1,1,1,4);}],
+    ['Vélmenni', p => {p.rect(5,3,10,6,6);p.rect(9,1,2,2,1);p.circle(10,1,1,2);p.rect(7,5,2,2,4);p.rect(11,5,2,2,4);p.rect(6,10,8,6,8%8);p.rect(7,10,6,5,6);p.rect(8,11,2,2,3);p.rect(11,11,1,1,2);p.rect(2,10,3,5,1);p.rect(15,10,3,5,1);p.rect(6,16,3,3,1);p.rect(11,16,3,3,1);p.rect(0,19,20,1,5);}],
+    ['Mörgæs', p => {p.ellipse(10,11,5,8,1);p.ellipse(10,13,3.4,5,4);p.circle(8,6,1.6,4);p.circle(12,6,1.6,4);p.circle(8,6,.7,1);p.circle(12,6,.7,1);p.poly([[8,8],[12,8],[10,10]],3);p.rect(6,9,8,2,2);p.rect(12,10,1.5,4,2);p.ellipse(6,18,2.5,1,3);p.ellipse(14,18,2.5,1,3);p.poly([[5,10],[1,15],[5,14]],1);p.poly([[15,10],[19,15],[15,14]],1);p.circle(2,2,1,6);}],
+    ['Kastali', p => {p.rect(3,7,4,11,6);p.rect(13,7,4,11,6);p.rect(6,11,8,7,7);p.poly([[2,7],[5,2],[8,7]],2);p.poly([[12,7],[15,2],[18,7]],2);p.rect(9,14,2,4,1);p.rect(4,9,2,2,4);p.rect(14,9,2,2,4);p.rect(9,9,2,3,3);p.rect(0,18,20,2,5);}],
+    ['Dreki', p => {p.poly([[7,10],[3,3],[9,6],[11,11]],6);p.poly([[12,10],[18,3],[17,12]],6);p.ellipse(10,13,4,5,5);p.ellipse(10,14,2,3,3);p.rect(10,5,5,6,5);p.rect(12,4,6,4,5);p.rect(15,5,1,1,1);p.poly([[12,4],[12,1],[14,4]],4);p.poly([[17,7],[20,6],[19,9]],2);p.line(8,15,3,17,2,5);p.poly([[4,17],[1,14],[1,18],[6,18]],5);p.rect(7,17,2,2,9);p.rect(12,17,2,2,9);}],
+    ['Geimfari', p => {p.circle(10,6,5,4);p.ellipse(10,6,3.6,2.8,8);p.rect(8,4,2,1,0);p.rect(6,11,8,6,4);p.rect(8,12,4,3,8);p.rect(8,12,1,1,2);p.rect(10,12,1,1,3);p.rect(3,10,3,6,4);p.rect(14,10,3,6,4);p.rect(5,16,4,3,4);p.rect(11,16,4,3,4);p.rect(5,18,4,1,1);p.rect(11,18,4,1,1);p.circle(2,2,1,3);p.circle(18,3,1,6);}],
+    ['Einhyrningur', p => {p.ellipse(10,13,5,3,4);p.rect(12,6,3,7,4);p.ellipse(14,6,3,2,4);p.poly([[13,5],[14,1],[15,5]],3);p.poly([[13,5],[11,4],[11,11],[13,12]],7);p.rect(15,5,1,1,1);p.rect(6,14,2,5,4);p.rect(12,14,2,5,4);p.rect(6,18,2,1,6);p.rect(12,18,2,1,6);p.poly([[6,12],[2,11],[2,16],[5,14]],6);p.rect(0,19,20,1,5);}],
+    ['Lest', p => {p.rect(0,17,20,1,9);p.rect(1,9,8,6,2);p.rect(3,5,6,5,2);p.rect(2,4,8,1,1);p.rect(4,6,3,3,0);p.rect(10,10,9,5,8);p.rect(11,11,3,2,4);p.rect(15,11,3,2,4);p.rect(1,9,2,2,3);p.circle(3,15,2,1);p.circle(7,15,2,1);p.circle(12,15,2,1);p.circle(17,15,2,1);p.circle(2,2,1.2,4);p.circle(4,1,1.2,4);}],
+    ['Hvalur', p => {p.rect(0,17,20,3,8);p.ellipse(10,12,7,5,8);p.poly([[4,11],[1,7],[0,8],[1,14],[5,15]],8);p.ellipse(12,14,4,2,4);p.circle(14,10,1,1);p.line(14,13,16,12,.5,1);p.ellipse(9,15,1.5,2.5,6);p.line(11,6,11,3,1,8);p.line(11,3,8,1,1,8);p.line(11,3,14,1,1,8);p.circle(18,5,1,3);}],
+    ['Páfagaukur', p => {p.rect(1,17,18,1,9);p.ellipse(10,11,4,6,5);p.circle(11,6,4,2);p.circle(12,6,2.5,4);p.circle(13,5,1,1);p.poly([[14,6],[18,7],[15,10]],3);p.ellipse(8,11,2,4,8);p.poly([[7,14],[6,20],[10,17]],6);p.rect(9,16,1,2,3);p.rect(12,16,1,2,3);p.poly([[8,3],[7,0],[10,2],[12,1],[12,3]],2); }],
+    ['Kastali við vatnið', p => {
+      p.circle(16,3,2,3);p.rect(1,2,5,1,4);p.rect(2,1,2,1,4);
+      p.poly([[0,12],[4,5],[9,12]],6);p.poly([[12,12],[16,6],[20,12]],6);
+      p.poly([[3,7],[4,5],[5.5,7]],4);p.poly([[15,8],[16,6],[17.5,8]],4);
+      p.rect(0,13,20,7,8);p.ellipse(10,14,8,2,5);
+      p.poly([[2,14],[5,17],[15,17],[18,14]],9);p.rect(5,8,10,6,4);
+      p.rect(4,6,3,8,4);p.rect(13,6,3,8,4);p.rect(8,7,4,7,7);
+      p.poly([[3,6],[5.5,2],[8,6]],2);p.poly([[12,6],[14.5,2],[17,6]],2);
+      p.poly([[7,7],[10,3],[13,7]],6);p.rect(9.4,1,0.7,3,1);p.poly([[10,1],[12.5,2],[10,3]],3);
+      for(const x of [5,14]){p.rect(x,8,1,2,1);p.rect(x,11,1,1,9);}
+      p.ellipse(10,12.5,1.4,2,1);p.rect(8.6,12.5,2.8,1.5,1);p.line(10,14,13,16,1.2,3);
+      p.rect(1,13,2,1,11);p.rect(17,13,2,1,10);p.rect(1,15,3,0.7,0);p.rect(14,18,4,0.7,0);
+      p.rect(5,18,3,0.7,4);p.rect(10,16.5,1.3,1.3,7);
+    }],
+    ['Geimferð', p => {
+      p.rect(0,0,20,20,1);
+      for(const [x,y,c] of [[2,2,4],[5,5,3],[10,1,4],[18,3,7],[2,11,0],[16,8,3],[7,9,4],[17,12,0],[12,5,7],[4,16,4]])p.rect(x,y,.7,.7,c);
+      p.ellipse(15,4,4,2.5,6);p.ellipse(15,4,5,.7,7);p.circle(15,4,2,6);p.rect(14,3,2,.7,0);
+      p.circle(17,17,5,8);p.poly([[14,14],[16,13],[18,15],[17,17],[19,18],[16,20],[13,19]],5);p.rect(16,15,1.5,1.5,11);p.rect(14,18,2,1,10);
+      p.poly([[3,12],[2,17],[6,14]],2);p.poly([[7,9],[12,10],[9,13]],2);
+      p.poly([[3,14],[2,19],[7,16]],3);p.poly([[3,14],[3,17],[5,15]],2);
+      p.poly([[3,11],[7,6],[10,6],[10,9],[5,14]],4);p.poly([[7,6],[10,3],[10,6]],2);
+      p.circle(7,9,1.7,9);p.circle(7,9,1.1,0);p.rect(4,12,1,1,6);
+    }],
+    ['Lífið í kóralrifinu', p => {
+      p.rect(0,0,20,20,8);p.rect(0,0,20,3,0);p.line(3,2,7,13,1.2,0);p.line(12,2,10,10,.7,0);
+      p.rect(0,17,20,3,3);p.ellipse(7,18,6,2,9);p.ellipse(18,19,4,2,4);
+      for(const x of [1,3,17,19]){p.line(x,18,x-1,12,.7,10);p.line(x,17,x+1,14,.7,5);p.line(x,17,x+1,11,.7,11);}
+      p.line(13,18,13,13,1,2);p.line(13,15,11,13,1,2);p.line(13,16,15,14,1,7);p.rect(11,12,1,2,7);p.rect(15,13,1,2,7);
+      p.poly([[4,8],[1,6],[1,11]],2);p.ellipse(7,8,4,2.5,2);p.rect(5,6,1,4,4);p.rect(7,6,1,4,4);p.circle(9,7.5,.6,1);p.poly([[6,6],[7,4],[9,6]],3);
+      p.poly([[15,12],[18,10],[18,14]],6);p.ellipse(13,12,3,1.6,6);p.circle(11.5,11.7,.5,1);
+      for(const [x,y] of [[12,6],[14,3],[5,3],[16,8]]){p.circle(x,y,.8,4);p.circle(x,y,.4,8);}
+      p.poly([[6,17],[7,18],[9,18],[8,19],[8,20],[6.5,19],[5,20],[5.5,18.5],[4,18]],7);
+    }],
+    ['Kofi í skóginum', p => {
+      p.rect(0,0,20,20,0);p.circle(15,3,2,3);p.rect(2,2,4,1,4);
+      p.poly([[0,12],[7,5],[14,12]],6);p.poly([[9,12],[16,6],[20,12]],8);p.rect(0,13,20,7,11);
+      for(const [x,y] of [[2,4],[17,5],[4,7]]){p.rect(x-.4,y+5,.8,6,9);p.poly([[x,y],[x-3,y+7],[x+3,y+7]],10);p.poly([[x,y+1],[x-1.5,y+6],[x,y+6]],5);}
+      p.rect(7,11,8,6,9);p.rect(8,12,6,.7,4);p.rect(8,14,6,.7,2);p.poly([[5,11],[11,6],[17,11]],2);p.poly([[11,7],[16,11],[13,11]],7);
+      p.rect(13,5,1.4,4,1);p.rect(14,3,2,.7,4);p.rect(15,1.7,2,.7,4);
+      p.rect(8,12,2,2,3);p.line(9,12,9,14,.5,1);p.rect(12,13,2,4,1);p.rect(12.7,14.5,.5,.5,3);
+      p.poly([[12,17],[14,17],[19,20],[11,20]],4);
+      for(const [x,y] of [[2,18],[5,16],[8,19],[18,15],[3,14]]){p.rect(x,y,.7,1.5,5);p.circle(x+.3,y,.7,7);p.rect(x,y,.6,.6,3);}
+    }],
+    ['Loftbelgur yfir fjöllum', p => {
+      p.rect(0,0,20,20,0);p.circle(3,3,2,3);p.rect(14,3,5,1,4);p.rect(15,2,2,1,4);p.rect(0,7,4,1,4);
+      p.poly([[0,16],[5,8],[12,16]],6);p.poly([[9,16],[16,8],[20,16]],8);p.poly([[3.5,10],[5,8],[7,10]],4);p.poly([[14,10],[16,8],[18,10]],4);
+      p.rect(0,16,20,4,5);p.ellipse(10,21,12,4,11);p.poly([[9,16],[11,16],[17,20],[13,20]],8);
+      p.ellipse(10,6,4.5,5,2);p.ellipse(10,6,2.8,5,3);p.ellipse(10,6,1,5,4);p.poly([[6,8],[14,8],[12,12],[8,12]],2);p.poly([[8,8],[12,8],[11,12],[9,12]],3);
+      p.line(8,12,8.7,14,.5,1);p.line(12,12,11.3,14,.5,1);p.rect(8.5,14,3,2,9);p.rect(9,14,2,.7,4);
+      for(const x of [1,3,18]){p.rect(x,16,.6,2,9);p.poly([[x+.3,13],[x-1,16],[x+1.5,16]],10);}
+      p.circle(5,18,.7,7);p.rect(19,18,.7,.7,6);
+    }],
+    ['Dreki á eyju', p => {
+      p.rect(0,0,20,20,0);p.circle(16,3,2,3);p.rect(1,2,4,1,4);p.poly([[13,12],[17,6],[20,12]],6);
+      p.rect(0,13,20,7,8);p.ellipse(10,16,8,3,9);p.ellipse(10,15,8,1.5,11);p.rect(1,18,4,.7,0);p.rect(14,19,4,.7,4);
+      p.poly([[9,10],[4,3],[4,10],[8,13]],6);p.poly([[7,9],[4,5],[5,10]],7);
+      p.poly([[11,10],[17,5],[15,12],[12,13]],6);p.poly([[13,9],[16,7],[14,11]],7);
+      p.ellipse(10,12,3.5,4,5);p.ellipse(10,13,1.6,2.4,3);
+      p.rect(11,6,3,6,5);p.ellipse(14,6,3,2,5);p.rect(15,5,.8,.8,1);p.rect(15.3,5,.3,.3,4);
+      p.poly([[12,4.5],[12,2],[13.5,4.5]],4);p.poly([[15,4.5],[16,2.5],[16,5]],4);p.line(15,7,17,7,.5,10);
+      p.poly([[17,7],[19,6],[18,7.5],[20,8.5],[17,8]],2);p.rect(18,7,.7,.7,3);
+      p.poly([[8,13],[4,14],[2,11],[2,15],[6,16],[9,15]],5);p.poly([[2,11],[1,9],[3,10]],10);
+      p.rect(7,15,2,1.3,10);p.rect(11,15,2,1.3,10);p.rect(7,16,2,.7,4);p.rect(11,16,2,.7,4);
+    }]
+  ];
+  function rasterize(index, size, colorCount) {
+    const grid = Array(size*size).fill(0);
+    const fill = (test,color) => {for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(test((x+.5)*20/size,(y+.5)*20/size))grid[y*size+x]=color;};
+    const p = {
+      rect:(x,y,w,h,c)=>fill((a,b)=>a>=x&&a<x+w&&b>=y&&b<y+h,c),
+      ellipse:(x,y,rx,ry,c)=>fill((a,b)=>((a-x)/rx)**2+((b-y)/ry)**2<=1,c),
+      circle:(x,y,r,c)=>p.ellipse(x,y,r,r,c),
+      poly:(points,c)=>fill((x,y)=>{let inside=false;for(let i=0,j=points.length-1;i<points.length;j=i++){const [xi,yi]=points[i],[xj,yj]=points[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)inside=!inside;}return inside;},c),
+      line:(x1,y1,x2,y2,width,c)=>fill((x,y)=>{const t=Math.max(0,Math.min(1,((x-x1)*(x2-x1)+(y-y1)*(y2-y1))/((x2-x1)**2+(y2-y1)**2)));return Math.hypot(x-x1-t*(x2-x1),y-y1-t*(y2-y1))<=width/2;},c)
+    };
+    designs[index][1](p);
+    // Decorative corner pixels supply every color in the level's palette.
+    for(let c=0;c<colorCount;c++)if(!grid.includes(c))grid[c*size+(c%2?size-1:0)]=c;
+    return grid;
+  }
+  function getPuzzle(level, number) {
+    const info=LEVELS[level]; const index=level*6+number;
+    // Rotate the number-to-color mapping per picture; numbers never name an object.
+    const offset=(number*3+info.paletteOffset)%info.colors;
+    const palette=info.palette.map((_,i)=>info.palette[(i+offset)%info.colors]);
+    const colorNames=info.colorNames.map((_,i)=>info.colorNames[(i+offset)%info.colors]);
+    const values=rasterize(index,info.size,info.colors).map(c=>(c-offset+info.colors)%info.colors);
+    return {id:`${info.saveId}-${number}`,level,number,size:info.size,palette,colorNames,values,name:designs[index][0]};
+  }
+  window.LeynilitirPuzzles={LEVELS,getPuzzle};
+})();
+
+
+</script><script>
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],range=n=>Array.from({length:n},(_,i)=>i),shuffle=a=>a.slice().sort(()=>Math.random()-.5)
+let db={},lang=0,g=-1,S,frame,ctx,muted=true,mem=true
+try{db=JSON.parse(localStorage.hvild||'{}');lang=db.lang||0}catch{}
+const t=s=>s.split('|')[lang]||s.split('|')[0],names=['Leynilitir|Secret colours|Ukryte kolory','Orðaleit|Word search|Wykreślanka','Púsluspil|Jigsaw|Puzzle','Finndu muninn|Spot the difference|Znajdź różnice','Taktu til|Tidy up|Porządki','Fiskabúr|Aquarium|Akwarium','Sandkassinn|Sandbox|Piaskownica','Samhverf teikning|Mirror drawing|Rysowanie lustrzane'],title='Hvíldarheimur|Rest World|Świat odpoczynku'
+function save(){try{localStorage.hvild=JSON.stringify(db)}catch{mem=false;$('#warn').textContent=t('Vistun mistókst|Could not save|Błąd zapisu')}}
+function ding(h=520){if(muted)return;ctx??=new AudioContext();let o=ctx.createOscillator(),v=ctx.createGain();o.frequency.value=h;v.gain.value=.04;v.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.45);o.connect(v).connect(ctx.destination);o.start();o.stop(ctx.currentTime+.5)}
+const svg=(body,w=240,h=144)=>'<svg viewBox="0 0 '+w+' '+h+'" xmlns="http://www.w3.org/2000/svg">'+body+'</svg>',circle=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>',path=(d,c)=>'<path d="'+d+'" fill="'+c+'"/>',rect=(x,y,w,h,c,r=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'" rx="'+r+'"/>',group=(x,y,s,b)=>'<g transform="translate('+x+' '+y+') scale('+s+')">'+b+'</g>'
+const colors=['#264963','#ef745c','#ffc852','#43b599','#579ae2','#9c77c6','#e475a2','#ffffff']
+function fish(c){return path('M-19 0L-43-19Q-49 0-43 19Z',c)+path('M-16-10Q-11-31 10-16L17 0',c)+'<ellipse rx="32" ry="18" fill="'+c+'"/>'+path('M-15-16Q-6 0-15 16L-6 18Q4 0-6-18','#ffffffbb')+circle(17,-4,5,'white')+circle(18,-4,3,'#234')}
+function tree(x,y,s){return group(x,y,s,rect(-4,-10,8,20,'#865648')+path('M0-64L-21-24H-13L-28 0H28L13-24H21Z','#247968'))}
+$('#trees').innerHTML=[15,52,89,1320,1360,1400].map((x,i)=>tree(x,750,1+i%3)).join('')
+function art(i){
+let b=['#f9c8b0','#c0e8db','#f8e19f','#b9dfff','#d6ccf6','#86dace','#ffe2bd','#edc5dd'][i],a=rect(0,0,240,144,b)+circle(120,79,63,'#ffffff48')+circle(40,32,5,'#ffffffaa')+circle(203,103,8,'#ffffff99')
+let m=[
+range(49).map(k=>rect(65+k%7*15,20+Math.floor(k/7)*15,14,14,colors[Number('7117111111111111111117111117771117777717777771777'[k])],2)).join('')+'<g transform="translate(182 36) rotate(33)">'+rect(-6,0,12,66,'#254862',6)+rect(-7,49,14,20,'#ffce66')+path('M-7 69Q-15 84 0 91Q13 79 7 69','#ea544d')+'</g>',
+rect(60,18,120,108,'white',13)+rect(67,56,106,30,'#ffda83',15)+range(12).map(k=>'<text x="'+(73+k%4*26)+'" y="'+(48+Math.floor(k/4)*31)+'" font-size="21" fill="#285266">'+'KMONTASLRPEB'[k]+'</text>').join('')+path('M155 91L168 80 205 117 192 128','#264963')+circle(143,69,36,'#264963')+circle(143,69,29,'#8dd9ff55'),
+group(62,24,1.15,path('M0 0H50V18A10 10 0 1 1 50 32V50H32A10 10 0 1 0 18 50H0Z','#498dd3')+path('M0 52H19A9 9 0 1 1 31 52H50V90H0Z','#ef745c')+path('M52 52H100V90H52Z','#369f89')+'<g transform="translate(8 -6) rotate(12 75 25)">'+path('M52 0H100V50H52V32A10 10 0 1 0 52 18Z','#fffaf0')+'</g>'),
+circle(99,57,34,'#ffdb6a')+path('M0 134L71 54 135 113 180 61 240 120V144H0','#599997')+tree(63,130,1)+tree(196,132,.75)+path('M148 88L159 77 202 117 190 130','#254862')+circle(129,65,41,'#254862')+circle(129,65,34,'#f0ffffaa')+group(112,62,.54,house()),
+rect(70,27,102,75,'#966844',6)+circle(99,51,23,'#ffc553')+rect(116,18,31,42,'#50b6a5',5)+path('M56 58H184L172 125H68Z','#cc8959')+rect(51,53,138,16,'#efb87e',5)+rect(98,81,44,13,'#84533f',6),
+circle(168,28,8,'#ffffff90')+circle(180,49,5,'#ffffff90')+group(124,78,1.5,fish('#f68b43'))+group(60,37,.55,fish('#397cb1')),
+path('M0 127Q79 70 151 118T240 110V144H0','#f5bc68')+path('M70 116V61H86V73H99V61H110V116M128 116V61H143V73H156V61H170V116','#cd8742')+rect(99,44,42,75,'#ecac51')+rect(109,87,22,38,'#845330',10)+rect(118,13,4,34,'#845330')+path('M122 13V36L152 25','#e4664d'),
+range(12).map(k=>'<g transform="translate(120 72) rotate('+k*30+')">'+path('M0 0Q-29-34 0-63Q29-34 0 0',colors[k%2?5:6])+circle(0,-43,5,'#ffe9af')+'</g>').join('')+circle(120,72,19,'#ffcf68')+circle(120,72,10,'#fff8ec')
+];return svg(a+m[i])}
+function house(){return rect(0,0,65,51,'#fff3cc')+path('M-10 2L32-34 75 2','#cc5743')+rect(10,21,17,30,'#805046')+rect(38,14,16,16,'#5398be')}
+function btn(label,fn,on=false,el=$('.tools')){let b=document.createElement('button');b.innerHTML=label;b.className=on?'on':'';b.onclick=fn;el.append(b);return b}
+function select(labels,i,fn){let s=document.createElement('select');s.innerHTML=labels.map(x=>'<option>'+t(x)+'</option>').join('');s.selectedIndex=i;s.onchange=()=>fn(s.selectedIndex);$('.tools').append(s)}
+const again='Byrja aftur|Restart|Od nowa',next='Næsta|Next|Dalej',clearText='Hreinsa|Clear|Wyczyść'
+function restart(fn){btn('↻ '+t(again),()=>{if(confirm(t('Byrja aftur?|Start over?|Zacząć od nowa?')))fn()})}
+function status(s){$('#msg').textContent=s}
+function score(n,m,fn){status(n===m?'✓ '+t('Vel gert!|Well done!|Brawo!'):n+' / '+m);if(n===m&&fn)btn(t(next)+' →',fn,false,$('#msg'))}
+function openGame(i=g){
+cancelAnimationFrame(frame);window.onpointerup=window.onpointermove=null;g=i;document.documentElement.lang=['is','en','pl'][lang];document.title=t(title)
+$('header').innerHTML='<div class=row id=left></div><span id=warn></span><div class=row id=right></div>'
+if(i<0)$('#left').innerHTML='<b>'+svg(circle(20,17,12,'#ffbd50')+path('M0 24Q15 9 40 24Q20 51 0 24','#338775'),40,40).replace('<svg','<svg width="40"')+' '+t(title)+'</b>'
+else btn('← '+t('Heim|Home|Dom'),()=>openGame(-1),false,$('#left'))
+;['IS','EN','PL'].forEach((x,k)=>btn(x,()=>{db.lang=lang=k;save();openGame()},lang===k,$('#right')))
+let sound=btn(muted?'🔇':'🔊',()=>{muted=!muted;sound.textContent=muted?'🔇':'🔊';ding()},false,$('#right'));sound.title=t('Hljóð|Sound|Dźwięk')
+btn('⛶',()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(),false,$('#right')).title=t('Fullur skjár|Fullscreen|Pełny ekran')
+if(i<0){$('main').innerHTML='<h1>'+t(title)+'</h1><p>'+t('Veldu leik og taktu þér góðan tíma.|Choose a game and take your time.|Wybierz grę i graj we własnym tempie.')+'</p><div id=cards></div>';names.forEach((x,k)=>{btn(art(k)+t(x),()=>openGame(k),false,$('#cards')).className='card'});return}
+S=db[g]??={};$('main').innerHTML='<h2>'+t(names[g])+'</h2><div id=tip></div><div class=tools></div><div id=area></div><div id=msg role=status></div>'
+;[paint,words,jigsaw,diff,tidy,tank,sand,draw][i]();save()}
+function tip(s){$('#tip').textContent=t(s)}
+function board(n){$('#area').innerHTML='<div class=board style="--n:'+n+'"></div>';return $('.board')}
+function drag(el,start,move,end=()=>{}){let down=false;el.onpointerdown=e=>{if(e.button!==0)return;down=true;el.setPointerCapture(e.pointerId);start(e)};el.onpointermove=e=>{if(down)move(e)};el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{if(down){down=false;end(e)}}}
+function pos(el,e,w,h=w){let r=el.getBoundingClientRect();return [(e.clientX-r.left-el.clientLeft)/el.clientWidth*w,(e.clientY-r.top-el.clientTop)/el.clientHeight*h]}
+function cell(el,e,n){let [x,y]=pos(el,e,n);return x<0||x>=n||y<0||y>=n?-1:Math.floor(x)+n*Math.floor(y)}
+function palette(cs,choose,num=false){let a=cs.map((c,i)=>{let b=btn(num?i+1:'',()=>{a.forEach(x=>x.classList.remove('on'));b.classList.add('on');choose(i)},i===0);b.style.background=c;b.classList.add('sw');b.title=String(i+1);return b});return a}
+function paint(){
+tip('Veldu lit og málaðu reiti með sömu tölu.|Pick a colour and paint matching numbers.|Wybierz kolor i maluj pola z tą samą liczbą.')
+S.id??=0;let id=S.id,p=LeynilitirPuzzles.getPuzzle(Math.floor(id/6),id%6),n=p.size,a=S[p.id]??={},c=0,b=board(n)
+function go(k){S.id=k;openGame()}
+select(range(24).map(i=>[12,16,20,30][Math.floor(i/6)]+' × '+[12,16,20,30][Math.floor(i/6)]+'   • '+(1+i%6)),id,go)
+palette(p.palette,i=>c=i,true);restart(()=>{delete S[p.id];openGame()})
+function count(){score(Object.keys(a).length,n*n,()=>go((id+1)%24));if(Object.keys(a).length===n*n){b.querySelectorAll('button').forEach(x=>x.style.boxShadow='none');btn('↓ PNG',()=>{let v=document.createElement('canvas');v.width=v.height=n*32;let c=v.getContext('2d');p.values.forEach((k,i)=>{c.fillStyle=p.palette[k];c.fillRect(i%n*32,Math.floor(i/n)*32,32,32)});let link=document.createElement('a');link.href=v.toDataURL();link.download='mynd-'+(id+1)+'.png';link.click()},false,$('#msg'))}}
+function fill(i){if(i<0||a[i]||p.values[i]!==c)return;a[i]=1;let x=b.children[i];x.style.background=p.palette[c];x.textContent='';ding(380+c*45);count();save()}
+p.values.forEach((v,i)=>{let x=btn(a[i]?'':v+1,()=>fill(i),false,b);if(a[i])x.style.background=p.palette[v]})
+drag(b,e=>fill(cell(b,e,n)),e=>fill(cell(b,e,n)));count()}
+
+function words(){
+tip('Dragðu frá fyrsta staf að þeim síðasta eða ýttu á báða.|Drag from first letter to last or tap both.|Przeciągnij od pierwszej do ostatniej litery lub dotknij obu.')
+let lv=S.lv??=0,n=[7,9,12][lv],key=lang+'-'+lv
+select(['Létt →|Easy →|Łatwe →','Miðlungs → ↓|Medium → ↓|Średnie → ↓','Erfitt → ↓ ↘ ↗|Hard → ↓ ↘ ↗|Trudne → ↓ ↘ ↗'],lv,i=>{S.lv=i;openGame()})
+let pool=t('SÓL HÚS SEL BÍLL BÁTUR HAF TÁ RÓS ÍS LÍF MÚS HESTUR KISA BOLTI FUGL HIMINN VATN BLÓM FJALL JÖRÐ STJARNA SKÓGUR REGN SANDUR|SUN CAT DOG SEA BUS CAR SKY ANT FOX BEE ICE MOON BOAT HORSE BALL TREE RAIN STAR WATER CLOUD MOUSE BIRD BEACH FLOWER|KOT PIES DOM LAS RAK LIS OKO NOS SOK UL MAK KULA KWIAT NIEBO WODA PTAK RYBA PLAŻA DESZCZ GWIAZDA DRZEWO RZEKA ZAMEK SŁOŃCE').split(' ')
+function fresh(){delete S[key];openGame()}
+btn('↻ '+t('Ný orð|New words|Nowe słowa'),fresh)
+let d=S[key]
+while(!d){let grid=Array(n*n).fill(''),list=shuffle(lv?pool:pool.filter(x=>x.length<=4)).slice(0,4+lv*2),valid=true
+for(let [j,w] of list.entries()){let [dx,dy]=[[1,0],[0,1],[1,1],[1,-1]][j%[1,2,4][lv]],ok=false
+for(let k of shuffle(range(n*n))){let x=k%n+dx*(w.length-1),y=Math.floor(k/n)+dy*(w.length-1);if(x>=n||y>=n||y<0)continue
+let ix=range(w.length).map(a=>k+a*(dx+n*dy));if(ix.every((i,a)=>!grid[i]||grid[i]===w[a])){ix.forEach((i,a)=>grid[i]=w[a]);ok=true;break}}
+if(!ok){valid=false;break}}
+if(valid)d=S[key]={grid:grid.map(v=>v||pool[Math.floor(Math.random()*10)][0]),list,found:{}}}
+let b=board(n),labels=document.createElement('div');labels.className='tools';labels.style.cssText='background:#ffffffbf;width:fit-content;padding:5px 15px;border-radius:14px';b.before(labels)
+let start=-1,last=-1,line=[]
+function show(){labels.innerHTML=d.list.map(w=>'<strong style="'+(d.found[w]?'color:#287454;text-decoration:line-through':'')+'">'+w+'</strong>').join('')
+let found=Object.values(d.found).flat();[...b.children].forEach((x,i)=>x.className=line.includes(i)?'on':found.includes(i)?'done':'');score(Object.keys(d.found).length,d.list.length,fresh)}
+function sweep(i){if(i<0)return;last=i;let x=i%n-start%n,y=Math.floor(i/n)-Math.floor(start/n);line=x&&y&&Math.abs(x)!==Math.abs(y)?[]:range(Math.max(Math.abs(x),Math.abs(y))+1).map(j=>start+j*(Math.sign(x)+n*Math.sign(y)));show()}
+function finish(){if(start===last)return;let w=line.map(i=>d.grid[i]).join(''),r=[...w].reverse().join('');if(d.list.includes(r))w=r;if(d.list.includes(w)){d.found[w]=line;ding();save()}line=[];start=-1;show()}
+function begin(i){if(i<0)return;if(start<0)start=i;sweep(i)}
+d.grid.forEach((v,i)=>btn(v,e=>{if(e.detail===0){begin(i);finish()}},false,b));drag(b,e=>begin(cell(b,e,n)),e=>{if(start>=0)sweep(cell(b,e,n))},finish);show()}
+function landscape(k,omit=[]){
+let sky=['#9ad9f7','#fdc9ad','#465283','#b3e1d7'][k%4],snow=k%4===2
+let a=rect(0,0,600,400,sky)+circle(444,79,38,snow?'#fffade':'#ffdf77')+path('M0 260L165 62 300 211 388 129 600 277V400H0','#7198ae')+path('M105 134L165 62 226 129 185 117 161 141 142 116','#fff')+path('M0 191Q198 299 600 184V400H0',snow?'#ddeefa':'#8fc483')+path('M0 340Q180 234 600 310V400H0','#57b4ca')+tree(39,272,2)+tree(559,274,2.3)+tree(504,245,1.3)+group(228,165,1.8,house())+rect(237,113,16,41,'#9b5141')+path('M-10 365Q120 293 272 404H0',snow?'white':'#63995f')
+let parts=[circle(88,58,22,'white')+circle(120,63,17,'white')+rect(54,59,84,20,'white',10),path('M268 64Q287 42 299 62Q313 41 332 58Q311 52 299 75Q283 54 268 64','#253c56'),tree(141,277,1.15),rect(305,198,25,5,'#fff')+rect(315,190,5,26,'#fff'),path('M376 341H449L436 355H389Z','#ab503d')+path('M412 336V284L445 336Z','white'),group(72,355,1,range(6).map(i=>circle(16*Math.cos(i*1.047),16*Math.sin(i*1.047),10,'#ffced4')).join('')+circle(0,0,10,'#ffbb36')),group(266,323,.8,fish('#ff9346')),circle(474,148,14,'#ee6453')+rect(472,161,2,25,'#fff'),rect(523,359,48,6,'#abe7ec',3)+rect(505,371,33,6,'#abe7ec',3)]
+if(k===1){
+a=rect(0,0,600,400,'#ffc0a1')+circle(416,120,69,'#ffed9a')+path('M0 212Q190 152 360 188T600 161V400H0','#977da0')+rect(0,217,600,183,'#437d9c')+range(28).map(i=>rect(i*83%596,222+i*31%170,24+i%6*6,4,i%2?'#79aec3':'#b1d3d7',2)).join('')+path('M0 242L98 195 226 212 345 273 273 285 0 306Z','#524e65')+path('M134 226L150 81H190L204 226Z','#fff4d6')+path('M147 106H193L196 139H143ZM140 170H198L201 200H137Z','#de6353')+rect(145,60,50,30,'#35445e')+rect(153,64,34,18,'#fff893')+path('M134 60L170 32 206 60','#af4c47')+path('M0 360Q110 327 241 400H0','#b87d6d')
+parts[2]=group(143,259,.6,house());parts[3]=circle(315,201,18,'#fff9de');parts[7]=path('M451 148Q463 129 475 144Q488 127 500 148Q487 137 475 159Q464 137 451 148','#35445e')
+}
+if(k===2){
+a+=range(38).map(i=>circle(i*73%600,i*51%147,1.3+i%2,'white')).join('')+path('M0 327Q157 278 296 331T600 306V400H0','#e3f4fd')+circle(419,268,31,'white')+circle(419,225,21,'white')+circle(413,223,3,'#284054')+circle(426,223,3,'#284054')+path('M418 228L437 233 418 234','#e59437')
+parts[4]=rect(379,335,68,10,'#aa5842',5)+rect(388,321,50,9,'#d38456',4);parts[5]=tree(72,370,.65);parts[6]=circle(266,323,19,'#6497ce');parts[8]=group(540,358,.72,fish('#d7745d'))
+}
+if(k===3){
+a=rect(0,0,600,400,sky)+circle(428,73,36,'#fff19e')+path('M0 208Q149 4 394 198Q512 82 600 134V400H0','#79b4a0')+path('M0 205Q165 137 331 213Q490 250 600 175V400H0','#b8d671')+path('M0 272Q195 236 370 284T600 246V400H0','#81b56b')+tree(45,262,2)+tree(555,229,1.4)+group(272,174,1.4,house())+rect(200,131,16,134,'#825d41')+circle(210,130,57,'#489262')+circle(184,111,32,'#58a373')+circle(185,115,9,'#f57856')+circle(226,143,9,'#f57856')+range(40).map(i=>circle(i*43%600,300+i*43%98,4,i%2?'#fff6d4':'#ffe187')).join('')
+parts[3]=rect(302,193,29,12,'#b66c55');parts[4]=group(410,357,1,parts[5].replace('translate(72 355)','translate(0 0)'));parts[6]=circle(266,323,20,'#e9835e');parts[8]=tree(540,378,.65)
+}
+return svg(a+parts.map((p,i)=>omit.includes(i)?'':p).join(''),600,400)}
+function diff(){
+tip('Ýttu á það sem er ólíkt á myndunum.|Tap the differences in either picture.|Dotknij różnic na dowolnym obrazku.')
+let pts=[[96,60],[300,58],[141,245],[317,201],[412,326],[72,355],[266,323],[474,155],[540,363]]
+function fresh(){S.k=((S.k||0)+1)%4;delete S.miss;openGame()}
+S.k??=0;if(!S.miss){S.miss=shuffle(range(9)).slice(0,5);S.hit=[]}
+btn('↻ '+t('Ný mynd|New picture|Nowy obrazek'),fresh)
+$('#area').innerHTML='<div class=pair>'+[[],S.miss].map(a=>'<div class=scene>'+landscape(S.k,a)+'</div>').join('')+'</div>'
+function mark(i){all('.scene').forEach(b=>b.insertAdjacentHTML('beforeend','<div class=ring style="left:'+pts[i][0]/6+'%;top:'+pts[i][1]/4+'%"></div>'))}
+S.hit.forEach(mark);score(S.hit.length,5,fresh)
+all('.scene').forEach(b=>b.onclick=e=>{let [x,y]=pos(b,e,600,400),i=S.miss.find(i=>!S.hit.includes(i)&&Math.hypot(x-pts[i][0],y-pts[i][1])<49);if(i!==undefined){mark(i);S.hit.push(i);ding();score(S.hit.length,5,fresh);save()}})}
+function jigsaw(){
+tip('Veldu tvo búta til að víxla þeim.|Select two tiles to swap them.|Wybierz dwa elementy, aby zamienić je miejscami.')
+let lv=S.lv??=0,k=S.k??=0,w=[3,4,6,9][lv],h=[2,3,4,6][lv],n=w*h,key=k+'-'+lv,a=S[key]??=shuffle(range(n)),first=-1
+if(a.every((v,i)=>i===v)&&!S["won"+key])a.push(a.shift())
+function go(i){S.k=i;openGame()}
+select(['Dagur|Day|Dzień','Viti|Lighthouse|Latarnia','Vetur|Winter|Zima','Vor|Spring|Wiosna'],k,go)
+select(['6','12','24','54'],lv,i=>{S.lv=i;openGame()});restart(()=>{delete S[key];delete S["won"+key];openGame()})
+let b=board(w);b.style.cssText='--n:'+w+';aspect-ratio:1.5;width:min(95vw,90vh,830px);grid-template-rows:repeat('+h+',1fr)'
+let url='url("data:image/svg+xml,'+encodeURIComponent(landscape(k))+'")'
+function render(pre=false){let count=a.filter((v,i)=>v===i).length;[...b.children].forEach((x,i)=>{let v=pre?i:a[i];x.style.backgroundImage=url;x.style.backgroundSize=w*100+'% '+h*100+'%';x.style.backgroundPosition=(v%w)*100/(w-1)+'% '+Math.floor(v/w)*100/(h-1)+'%';x.style.boxShadow=i===first?'inset 0 0 0 5px #ffbb42':count===n||pre?'none':v===i?'inset 0 0 0 3px #2a9766':'inset 0 0 0 1px white'});if(count===n){S["won"+key]=true;save()}score(count,n,()=>go((k+1)%4))}
+a.forEach((v,i)=>{btn('',()=>{if(a.every((v,j)=>v===j))return;if(first<0)first=i;else{[a[first],a[i]]=[a[i],a[first]];first=-1;ding();save()}render()},false,b).title=String(i+1)})
+let preview=btn('👁 '+t('Sjá mynd|Preview|Podgląd'),()=>{});drag(preview,()=>render(true),()=>{},()=>render());render()}
+function tidy(){
+tip('Veldu hlut og svo réttan kassa eða dragðu hlutinn í kassann.|Pick an item and its box, or drag it into the box.|Wybierz przedmiot i pudełko lub przeciągnij przedmiot do pudełka.')
+let sets=[['🍐🍎🍌🍓🍇','🚗🚕🚌🚓🚚','🐈🐕🐇🐘🦒'],['👕👖🧦👗🧥','🥎⚽🏀🏈🎾','🎸🎻🎺🥁🎷'],['🥕🥦🌽🥔🧅','🧁🍰🍩🍪🍦','🦋🐞🐝🐛🐜']],labels=['Ávextir|Fruit|Owoce','Bílar|Vehicles|Pojazdy','Dýr|Animals|Zwierzęta','Föt|Clothes|Odzież','Boltar|Balls|Piłki','Hljóðfæri|Instruments|Instrumenty','Grænmeti|Vegetables|Warzywa','Sætindi|Sweets|Słodycze','Skordýr|Insects|Owady']
+let k=S.k??=0,a=sets[k].map(x=>[...x]),chosen=null
+function go(i){S.k=i;delete S.items;openGame()}
+select(sets.map(s=>s.map(x=>[...x][0]).join(' ')),k,go);restart(()=>go(k))
+if(!S.items){S.items=shuffle(a.flatMap(x=>x.slice(1)));S.done=[]}
+$('#area').innerHTML='<div id=bins class=row></div><div id=items class=row style="margin:32px auto;max-width:700px"></div>'
+a.forEach((x,i)=>{let b=btn('<span>'+x[0]+' '+t(labels[k*3+i])+'</span><i>'+S.done.filter(v=>x.includes(v)).join('')+'</i>',()=>drop(i),false,$('#bins'));b.className='bin';b.dataset.id=i})
+function drop(i){if(!chosen||!a[i].includes(chosen.textContent))return;S.done.push(chosen.textContent);ding();openGame()}
+S.items.filter(x=>!S.done.includes(x)).forEach(v=>{let b=btn(v,()=>pick(),false,$('#items'));b.className='item'
+function pick(){chosen?.classList.remove('on');chosen=b;b.classList.add('on')}
+let x,y;drag(b,e=>{pick();x=e.clientX;y=e.clientY},e=>{b.style.transform='translate('+(e.clientX-x)+'px,'+(e.clientY-y)+'px)';b.style.pointerEvents='none'},e=>{b.style='';let bin=document.elementFromPoint(e.clientX,e.clientY)?.closest('.bin');if(bin)drop(+bin.dataset.id)})});score(S.done.length,12,()=>go((k+1)%3))}
+
+function tank(){
+tip('Veldu fisk eða skraut og ýttu í búrið. Veldu mat til að laða fiskana til þín.|Pick a fish or decoration and tap the tank. Food attracts fish.|Wybierz rybkę lub ozdobę i dotknij akwarium. Pokarm przyciąga ryby.')
+let tool=0,a=S.a??=[[1,150,90],[2,360,130],[3,220,220],[4,100,370],[4,520,390],[5,447,370]],food=[],paused=matchMedia('(prefers-reduced-motion: reduce)').matches
+let opts=['🍴 '+t('Fóður|Feed|Pokarm'),...colors.slice(1,4).map(c=>svg(group(43,20,1,fish(c)),80,40).replace('<svg','<svg width="50"')),'🌿','🪨','🐚','🧽']
+let bs=opts.map((v,i)=>btn(v,()=>{tool=i;bs.forEach((b,j)=>b.classList.toggle('on',i===j))},i===0))
+btn('☀ / ☾',()=>{S.dark=!S.dark;save()});let pause=btn(paused?'▶':'Ⅱ',()=>{paused=!paused;pause.textContent=paused?'▶':'Ⅱ'})
+restart(()=>{delete S.a;openGame()})
+$('#area').innerHTML='<div class=scene style="cursor:crosshair"></div>'
+let b=$('.scene'),nodes=[],time=0
+function build(){
+b.innerHTML=svg('<defs><linearGradient id="sea" x2="0" y2="1"><stop stop-color="#82e4dc"/><stop offset="1" stop-color="#116792"/></linearGradient></defs>'+rect(0,0,600,400,'url(#sea)')+path('M0 0H100L230 400H160ZM210 0H246L358 400H272Z','#ffffff15')+path('M0 350Q145 318 300 365T600 336V400H0','#f8cf85')+range(40).map(i=>circle(i*47%600,377+Math.sin(i)*18,2+i%4,'#a8764444')).join('')+range(12).map(i=>circle(i*131%600,0,2+i%5,'#ffffff77').replace('<circle','<circle class="bubble"')).join('')+a.map(([v,x,y],i)=>'<g id="f'+i+'">'+(v<=3?fish(colors[v]):v===4?range(5).map(j=>'<g transform="rotate('+(j-2)*19+')">'+path('M0 0Q-22-43 0-'+(65+j*9)+'Q20-30 0 0',['#13896b','#4fc48e'][j%2])+'</g>').join(''):'<text x="-23" y="0" font-size="44">'+opts[v]+'</text>')+'</g>').join('')+'<g id="food"></g>',600,400)
+nodes=a.map((_,i)=>$('#f'+i))}
+b.onclick=e=>{let [x,y]=pos(b,e,600,400);if(!tool){food.push([x,y]);food=food.slice(-12);if(paused){paused=false;pause.textContent='Ⅱ'}}else if(tool===7){let it=a.map(([v,u,w],i)=>[i,Math.hypot(x-u,y-w+(v>3?30:0))]).sort((p,q)=>p[1]-q[1])[0];if(it&&it[1]<60)a.splice(it[0],1)}else if(a.length<48)a.push([tool,x,tool>3?Math.max(349,Math.min(y,397)):y]);build();save();ding()}
+build()
+let last=0
+function loop(now){frame=requestAnimationFrame(loop);if(now-last<32)return;last=now
+b.style.filter=S.dark?'brightness(.55) hue-rotate(25deg)':''
+if(!paused)time++
+all('.bubble').forEach((v,i)=>v.setAttribute('cy',400-(time*.65+i*73)%400))
+a.forEach((f,i)=>{let [v,x,y]=f;if(v<=3&&!paused){let target=food[0]||[300+244*Math.sin(time*.006+i*5),163+110*Math.sin(time*.009+i*7)],dx=target[0]-x,dy=target[1]-y,r=Math.hypot(dx,dy)||1,speed=Math.min(r,food.length?2.6:1.05);f[1]+=dx/r*speed;f[2]+=dy/r*speed;if(Math.abs(dx)>1)f[3]=Math.sign(dx);if(food.length&&r<14)food.shift()}
+nodes[i].setAttribute('transform','translate('+f[1]+' '+f[2]+') scale('+(f[3]||1)+' 1)')})
+if(!paused)food.forEach(p=>p[1]=Math.min(330,p[1]+.34))
+$('#food').innerHTML=food.map(p=>circle(...p,5,'#a85233')).join('')}
+frame=requestAnimationFrame(loop)}
+function canvas(w,h){$('#area').innerHTML='<canvas width="'+w+'" height="'+h+'"></canvas>';return $('canvas')}
+function sand(){
+tip('Haltu inni og dragðu til að hella sandi eða vatni. Byggðu stíflu úr steini.|Hold and drag to pour sand or water. Build a stone dam.|Przytrzymaj i przeciągnij, aby sypać piasek lub lać wodę. Zbuduj tamę z kamieni.')
+let w=210,h=124,b=canvas(w,h),c=b.getContext('2d'),a=Uint8Array.from(S.grid||new Uint8Array(w*h)),tool=1,pt=null,pause=false
+b.style.imageRendering='pixelated';b.style.cursor='crosshair'
+let opts=['🧽 '+t('Strokleður|Eraser|Gumka'),'🟡 '+t('Sandur|Sand|Piasek'),'💧 '+t('Vatn|Water|Woda'),'🪨 '+t('Steinn|Stone|Kamień'),'🌱 '+t('Fræ|Seeds|Nasiona')]
+let bs=opts.map((v,i)=>btn(v,()=>{tool=i;bs.forEach((b,j)=>b.classList.toggle('on',i===j))},i===1))
+let pp=btn('Ⅱ',()=>{pause=!pause;pp.textContent=pause?'▶':'Ⅱ'})
+restart(()=>{delete S.grid;openGame()})
+function stamp(x,y){for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){let X=Math.floor(x)+i,Y=Math.floor(y)+j,k=Y*w+X;if(X>=0&&X<w&&Y>=0&&Y<h&&i*i+j*j<11&&(tool===0||!a[k]||tool===3))a[k]=tool}}
+function put(e){let p=pos(b,e,w,h);let [x,y]=pt||p,n=Math.ceil(Math.hypot(x-p[0],y-p[1]))||1;for(let i=1;i<=n;i++)stamp(x+(p[0]-x)*i/n,y+(p[1]-y)*i/n);pt=p}
+function persist(){S.grid=Array.from(a);save()}
+drag(b,put,put,()=>{pt=null;persist()})
+let img=c.createImageData(w,h),pal=[[212,239,249],[242,189,80],[60,154,225],[94,103,126],[122,83,52],[58,159,84],[240,111,129]],last=0,tick=0
+function loop(now){frame=requestAnimationFrame(loop);if(now-last<32)return;last=now;tick++;if(pt)stamp(...pt)
+if(!pause)for(let y=h-1;y>=0;y--){let dir=Math.random()<.5?1:-1;for(let x=dir>0?0:w-1;x>=0&&x<w;x+=dir){
+let k=y*w+x,v=a[k],d=k+w;if(!v||v===3||v===6)continue
+if(v===5){if(y>0&&!a[k-w]&&Math.random()<.035)a[k-w]=Math.random()<.12?6:5;continue}
+if(v===4&&[a[d],a[k-1],a[k+1],a[k-w]].includes(2)){a[k]=5;continue}
+let side=Math.random()<.5?1:-1,j=-1
+if(y<h-1){if(!a[d]||v!==2&&a[d]===2)j=d;else if(x+side>=0&&x+side<w&&!a[d+side])j=d+side;else if(x-side>=0&&x-side<w&&!a[d-side])j=d-side}
+if(j<0&&v===2&&x-dir>=0&&x-dir<w&&!a[k-dir])j=k-dir
+if(j>=0){a[k]=a[j];a[j]=v}
+}}
+for(let k=0;k<a.length;k++){let rgb=pal[a[k]],s=a[k]?((k*7919)%19)-9:Math.floor(k/w)*.12;for(let j=0;j<3;j++)img.data[k*4+j]=rgb[j]+s;img.data[k*4+3]=255}c.putImageData(img,0,0)
+if(tick%90===0)persist()}
+frame=requestAnimationFrame(loop)}
+function draw(){
+tip('Teiknaðu hvar sem er. Línurnar speglast sjálfkrafa.|Draw anywhere. Lines mirror automatically.|Rysuj w dowolnym miejscu. Linie odbijają się automatycznie.')
+let b=canvas(1000,620),c=b.getContext('2d'),ink=colors[0],width=9,mode=0,hist=[],point
+palette(colors,i=>ink=colors[i]);select(['↔ 2','✛ 4','✳ 8'],0,i=>mode=i);select(['●','⬤','⬤⬤'],1,i=>width=[4,9,24][i])
+function load(src){if(!src)return;let img=new Image;img.onload=()=>c.drawImage(img,0,0);img.src=src}
+function persist(){S.img=b.toDataURL();save()}
+function reset(){c.fillStyle='white';c.fillRect(0,0,1000,620)}
+reset();load(S.img)
+btn('↶ '+t('Afturkalla|Undo|Cofnij'),()=>{if(hist.length){S.img=hist.pop();load(S.img);save()}})
+restart(()=>{hist.push(b.toDataURL());reset();persist()})
+btn('↓ PNG',()=>{let a=document.createElement('a');a.href=b.toDataURL();a.download='mynd.png';a.click()})
+function line(e){let p=pos(b,e,1000,620);point??=p;c.strokeStyle=ink;c.lineWidth=width;c.lineCap='round'
+for(let i=0;i<2**(mode+1);i++){c.save();c.translate(500,310);c.rotate(Math.floor(i/2)*Math.PI/(2**mode)*2);c.scale(i%2?-1:1,1);c.beginPath();c.moveTo(point[0]-500,point[1]-310);c.lineTo(p[0]-500+.001,p[1]-310);c.stroke();c.restore()}point=p}
+drag(b,e=>{hist.push(b.toDataURL());if(hist.length>15)hist.shift();line(e)},line,()=>{point=null;persist()})}
+openGame(-1)
+</script></html>
