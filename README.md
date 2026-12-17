@@ -10,11 +10,11 @@
 
 - **Leynilitir** — 24 myndir úr [Leynilitum](https://github.com/IngiMar90/colorbynumbers), 12 × 12 til 30 × 30. Veldu númer og dragðu yfir samsvarandi reiti.
 - **Orðaleit** — Veldu fyrsta og síðasta staf. Á fyrsta stigi eru orð lárétt, á öðru líka lóðrétt og á þriðja bætast við skáorð.
-- **Púsluspil** — Víxlaðu tveimur rétthyrndum bútum. Haltu forsýningarhnappinum inni til að sjá heildarmyndina.
+- **Púsluspil** — Dragðu bita um borðið eða veldu bút og smelltu þar sem hann á að liggja. Bitar smella á réttan stað. „Sjá mynd“ sýnir fyrirmyndina og „Raða til hliðar“ færir lausa bita aftur út fyrir rammann. Með lyklaborði geturðu valið bút með Tab, fært hann með örvatökkum og lagt hann niður með Enter.
 - **Finndu muninn** — Veldu fimm ólík atriði á hvorri mynd sem er.
 - **Taktu til** — Dragðu hlut í kassa eða veldu hlut og svo kassa.
 - **Fiskabúr** — Bættu við fiskum eða skrauti. Veldu fóður og smelltu þar sem fiskarnir eiga að synda. Svampurinn fjarlægir hluti.
 - **Sandkassinn** — Helltu sandi eða vatni og reistu stíflur. Fræ geta spírað í snertingu við vatn.
-- **Samhverf teikning** — Teiknaðu með tvöfaldri, fjórfaldri eða áttfaldri speglun. Hægt er að sækja teikninguna sem PNG.
+- **Samhverf teikning** — Teiknaðu með tvöfaldri, fjórfaldri eða áttfaldri speglun. Hjálparlínur sýna speglunarásana og sjást aðeins á skjánum. Hægt er að sækja teikninguna sem PNG.
 
 Leikurinn notar localStorage í vafranum. Nemendur sem deila sama vafraprófíl og vefslóð deila einnig framvindu. Vistun staðbundinna HTML-skráa getur verið mismunandi eftir vöfrum. Engin gögn eru send úr leiknum. 
