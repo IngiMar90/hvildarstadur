@@ -81,7 +81,8 @@ canvas,.scene,.board,.table,#bins,#items{box-shadow:0 2px 1px #23536622,0 12px 3
 <path fill="#468c7d" d="M0 745Q330 674 632 850H0M1400 704Q1230 667 980 850H1400"/>
 <g fill="#306f66" id=trees></g></svg>
 <header></header><main></main>
-<script>
+<script id="hvild-game">
+function startHvild(){
 /* Original grid illustrations. No image names or previews are shown before completion. */
 (() => {
   'use strict';
@@ -204,7 +205,8 @@ canvas,.scene,.board,.table,#bins,#items{box-shadow:0 2px 1px #23536622,0 12px 3
 })();
 
 
-</script><script>
+
+
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],range=n=>Array.from({length:n},(_,i)=>i),shuffle=a=>a.slice().sort(()=>Math.random()-.5)
 let db={},lang=0,g=-1,S,frame,ctx,muted=true,mem=true
 try{db=JSON.parse(localStorage.hvild||'{}');lang=db.lang||0}catch{}
@@ -511,4 +513,45 @@ function line(e){let p=pos(b,e,1000,620);point??=p;c.strokeStyle=ink;c.lineWidth
 for(let i=0;i<2**(mode+1);i++){c.save();c.translate(500,310);c.rotate(Math.floor(i/2)*Math.PI/(2**mode)*2);c.scale(i%2?-1:1,1);c.beginPath();c.moveTo(point[0]-500,point[1]-310);c.lineTo(p[0]-500+.001,p[1]-310);c.stroke();c.restore()}point=p}
 drag(b,e=>{hist.push(b.toDataURL());if(hist.length>15)hist.shift();line(e)},line,()=>{point=null;persist()})}
 openGame(-1)
+}
+</script><script>
+async function launchHvild(){
+ const hosted=location.protocol==='https:' && ['raw.githack.com','ingimar90.github.io'].includes(location.hostname)
+ if(!hosted || window.hvildChecked){startHvild();return}
+ window.hvildChecked=true
+ const message=document.querySelector('main')
+ let l=0
+ try{l=JSON.parse(localStorage.hvild||'{}').lang||0}catch{}
+ message.setAttribute('role','status')
+ message.textContent=['Opna Hvíldarheim…','Opening Rest World…','Otwieranie Świata odpoczynku…'][l]
+ const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),6500)
+ let fresh
+ try{
+  const url='https://raw.githubusercontent.com/IngiMar90/hvildarstadur/main/index.html?open='+Date.now()
+  const res=await fetch(url,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:abort.signal})
+  if(!res.ok)throw Error('HTTP '+res.status)
+  const source=await res.text()
+  const candidate=new DOMParser().parseFromString(source,'text/html')
+  if(!source.trimEnd().endsWith('</html>')||!candidate.querySelector('script#hvild-game')||!candidate.querySelector('main')||!candidate.querySelector('header'))throw Error('Incomplete game')
+  const current=document.documentElement.cloneNode(true)
+  current.querySelector('main').replaceWith(document.createElement('main'))
+  if(!current.isEqualNode(candidate.documentElement))fresh=candidate
+ }catch(error){console.warn('Hvíldarheimur',error)}
+ finally{clearTimeout(timer)}
+ if(!fresh){message.removeAttribute('role');startHvild();return}
+ // Keep the same origin and storage. Only the fixed repository above supplies the game.
+ const html=document.importNode(fresh.documentElement,true)
+ const scripts=[...html.querySelectorAll('script')]
+ scripts.forEach(node=>node.remove())
+ document.documentElement.replaceWith(html)
+ for(const node of scripts){
+  const script=document.createElement('script')
+  script.id=node.id
+  script.textContent=node.textContent
+  document.body.append(script)
+ }
+}
+if(!window.hvildChecked)window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()})
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',launchHvild,{once:true})
+else launchHvild()
 </script></html>
