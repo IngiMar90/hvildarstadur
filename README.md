@@ -4,11 +4,19 @@
 
 ## Opna leikinn
 
-[Spila Hvíldarheim með sjálfvirkri uppfærslu](https://raw.githack.com/IngiMar90/hvildarstadur/40465aab765f6d17103a6b48a1828583591123ff/index.html)
+[Spila Hvíldarheim með sjálfvirkri uppfærslu](https://raw.githack.com/IngiMar90/hvildarstadur/7b264b72ba72711be964e8f85044c6f5ec5ab676/index.html)
 
 Við opnun reynir vefútgáfan að sækja nýjasta leikinn af main á GitHub. Ef athugunin mistekst eða tekur lengri tíma en 6,5 sekúndur opnast sú útgáfa sem vafrinn fékk með hlekknum. Afrit sem opnað er beint af tölvu uppfærist ekki.
 
 [Sækja ZIP](https://github.com/IngiMar90/hvildarstadur/archive/refs/heads/main.zip) og afþjappa. Opnaðu index.html í Chrome eða Edge. Allt efnið er í þeirri skrá og virkar án nettengingar. Fyrir GitHub Pages má velja Settings → Pages → Deploy from a branch → main → / (root) → Save.
+
+## Nýir möguleikar
+
+- Í Leynilitum má vinna með fjórðung í einu á 20 × 20 og 30 × 30 myndum. Næsti litur velst þegar reitir tiltekins litar klárast.
+- Vísbending sýnir upphafsstaf í orðaleit, stað fyrir púslbút, svæði í myndaleit eða rétta körfu í flokkun. Stækkunarglerið í myndaleit fylgir bendlinum á báðum myndum.
+- Í púslinu eru átta myndir. Flokkunin býður fimm mismunandi söfn með sjálfstæðri vistun.
+- Hægt er að afturkalla breytingar í fiskabúri og sandkassa. Hnappurinn Landslag fyllir sandkassann af sýnishorni sem má breyta. Rigning vökvar fræ.
+- Í teikningu er hægt að velja frjálsa teikningu, sérsniðna liti eða strokleður og afturkalla og endurtaka breytingar.
 
 ## Leikir
 
