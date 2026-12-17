@@ -4,6 +4,10 @@
 
 ## Opna leikinn
 
+[Spila Hvíldarheim með sjálfvirkri uppfærslu](https://raw.githack.com/IngiMar90/hvildarstadur/main/index.html?auto)
+
+Við opnun reynir vefútgáfan að sækja nýjasta leikinn af main á GitHub. Ef athugunin mistekst eða tekur lengri tíma en 6,5 sekúndur opnast sú útgáfa sem vafrinn fékk með hlekknum. Afrit sem opnað er beint af tölvu uppfærist ekki.
+
 [Sækja ZIP](https://github.com/IngiMar90/hvildarstadur/archive/refs/heads/main.zip) og afþjappa. Opnaðu index.html í Chrome eða Edge. Allt efnið er í þeirri skrá og virkar án nettengingar. Fyrir GitHub Pages má velja Settings → Pages → Deploy from a branch → main → / (root) → Save.
 
 ## Leikir
@@ -17,4 +21,4 @@
 - **Sandkassinn** — Helltu sandi eða vatni og reistu stíflur. Fræ geta spírað í snertingu við vatn.
 - **Samhverf teikning** — Teiknaðu með tvöfaldri, fjórfaldri eða áttfaldri speglun. Hjálparlínur sýna speglunarásana og sjást aðeins á skjánum. Hægt er að sækja teikninguna sem PNG.
 
-Leikurinn notar localStorage í vafranum. Nemendur sem deila sama vafraprófíl og vefslóð deila einnig framvindu. Vistun staðbundinna HTML-skráa getur verið mismunandi eftir vöfrum. Engin gögn eru send úr leiknum. 
+Leikurinn notar localStorage í vafranum. Nemendur sem deila sama vafraprófíl og vefslóð deila einnig framvindu. Vistun staðbundinna HTML-skráa getur verið mismunandi eftir vöfrum. Leikurinn sendir enga vistaða framvindu með útgáfuathuguninni. 
