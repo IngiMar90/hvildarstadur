@@ -4,7 +4,7 @@
 
 ## Opna leikinn
 
-[Spila Hvíldarheim með sjálfvirkri uppfærslu](https://raw.githack.com/IngiMar90/hvildarstadur/main/index.html?auto)
+[Spila Hvíldarheim með sjálfvirkri uppfærslu](https://raw.githack.com/IngiMar90/hvildarstadur/40465aab765f6d17103a6b48a1828583591123ff/index.html)
 
 Við opnun reynir vefútgáfan að sækja nýjasta leikinn af main á GitHub. Ef athugunin mistekst eða tekur lengri tíma en 6,5 sekúndur opnast sú útgáfa sem vafrinn fékk með hlekknum. Afrit sem opnað er beint af tölvu uppfærist ekki.
 
