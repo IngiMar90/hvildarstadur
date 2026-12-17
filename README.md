@@ -13,9 +13,9 @@ Við opnun reynir vefútgáfan að sækja nýjasta leikinn af main á GitHub. Ef
 ## Leikir
 
 - **Leynilitir** — 24 myndir úr [Leynilitum](https://github.com/IngiMar90/colorbynumbers), 12 × 12 til 30 × 30. Veldu númer og dragðu yfir samsvarandi reiti.
-- **Orðaleit** — Veldu fyrsta og síðasta staf. Á fyrsta stigi eru orð lárétt, á öðru líka lóðrétt og á þriðja bætast við skáorð.
+- **Orðaleit** — Veldu fyrsta og síðasta staf eða dragðu yfir orðið. Á fyrsta stigi eru fjögur orð sem liggja til hægri eða niður. Á öðru stigi eru sex orð í fjórar áttir. Á þriðja og fjórða stigi eru átta og tólf orð í allar átta áttir. Orð geta deilt stöfum frá öðru stigi.
 - **Púsluspil** — Dragðu bita um borðið eða veldu bút og smelltu þar sem hann á að liggja. Bitar smella á réttan stað. „Sjá mynd“ sýnir fyrirmyndina og „Raða til hliðar“ færir lausa bita aftur út fyrir rammann. Með lyklaborði geturðu valið bút með Tab, fært hann með örvatökkum og lagt hann niður með Enter.
-- **Finndu muninn** — Veldu fimm ólík atriði á hvorri mynd sem er.
+- **Finndu muninn** — Veldu sveitina, kóralrif, bókabúð eða skóg. Finndu fimm atriði sem eru ólík og smelltu á aðra hvora myndina. „Ný leit“ velur aftur fimm atriði úr átta möguleikum.
 - **Taktu til** — Dragðu hlut í kassa eða veldu hlut og svo kassa.
 - **Fiskabúr** — Bættu við fiskum eða skrauti. Veldu fóður og smelltu þar sem fiskarnir eiga að synda. Svampurinn fjarlægir hluti.
 - **Sandkassinn** — Helltu sandi eða vatni og reistu stíflur. Fræ geta spírað í snertingu við vatn.
